@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prophetero Shot Builder</title><link rel="stylesheet" href="/style.css"><script src="/drop-guard.js"></script><script type="module" src="/app.mjs"></script></head>
+<body><header><a href="/">PROPHETERO<span id="productName">Shot Builder</span></a><div class="row"><span id="connection" role="status">Helyi ComfyUI</span><select id="interfaceLanguage" aria-label="Felület nyelve"><option value="hu">Magyar</option><option value="en">English</option></select></div></header>
+<main><h1>Mit lássunk a következő snittben?</h1>
+<section class="setup" aria-label="A felvétel kiindulópontja">
+ <label class="reference"><img id="image" alt="A snitt kezdőképe" hidden><span id="imageLabel">Húzd ide a kezdőképet<span>Vagy kattints a kiválasztáshoz · PNG, JPG vagy WebP · legfeljebb 8 MiB</span></span><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+ <div class="brief"><label for="keep">Mi maradjon meg?</label><input id="keep" maxlength="500" placeholder="Meleg fény, félközeli beállítás">
+ <fieldset id="preserveDetails"><legend>Mit tartson meg a kezdőképből?</legend>
+ <label><input type="checkbox" value="subject"><span>Szereplő és arc</span></label>
+ <label><input type="checkbox" value="hair"><span>Haj és smink</span></label>
+ <label><input type="checkbox" value="wardrobe"><span>Ruházat</span></label>
+ <label><input type="checkbox" value="accessories"><span>Kiegészítők</span></label>
+ <label><input type="checkbox" value="environment"><span>Környezet és háttér</span></label>
+ <label><input type="checkbox" value="props"><span>Tárgyak</span></label>
+ <label><input type="checkbox" value="light"><span>Fények</span></label>
+ <label><input type="checkbox" value="palette"><span>Színek</span></label>
+ <label><input type="checkbox" value="camera"><span>Kamera és kompozíció</span></label>
+ <label><input type="checkbox" value="pose"><span>Testtartás és gesztusok</span></label>
+ <label><input type="checkbox" value="style"><span>Vizuális stílus</span></label>
+ <label><input type="checkbox" value="weather"><span>Napszak és időjárás</span></label>
+ <label><input type="checkbox" value="text"><span>Feliratok és logók</span></label>
+ </fieldset>
+ <label for="direction">Mi változzon?</label><textarea id="direction" rows="3" placeholder="A kamera közelítsen lassabban. A jelenet legyen nyugodtabb."></textarea>
+ <details id="previousPrompt" hidden><summary>Előző prompt</summary>
+ <p id="previousPromptText" class="previous-prompt" data-user-text></p>
+ <button id="reusePrompt" type="button">Átveszem és szerkesztem</button></details>
+ <div id="audioBridge" hidden>
+ <label for="audioMode">Hang továbbvitele</label>
+ <select id="audioMode"><option value="background">Háttérhang továbbvitele</option><option value="full">Teljes hang továbbvitele</option><option value="off">Új hang</option></select>
+ <p id="audioBridgeHelp" class="look-help"></p>
+ </div>
+ <div class="row"><button id="startNext" class="primary" type="button" hidden>Következő snitt indítása</button><button id="plan" class="primary"><span id="pairPlan">Két próba előkészítése</span></button><button id="example">Példa kitöltése</button><button id="newProject" type="button">Új projekt</button></div>
+ <div class="row assistant-actions"><button id="translateBrief" type="button">Fordítás angolra</button><button id="suggestBrief" type="button">Rendezői javaslatot kérek</button></div>
+ <details><summary>Helyi MI beállításai</summary><label>Ollama-modell<select id="assistantModel"><option value="">Automatikus választás</option></select></label><button id="assistantRefresh" type="button">Modellek frissítése</button><p id="assistantSetupStatus" role="status"></p></details>
+ <details id="engineSetup"><summary>ComfyUI és recept</summary><label>Helyi ComfyUI címe<input id="backend" value="http://127.0.0.1:8188" list="backendAddresses" spellcheck="false"><datalist id="backendAddresses"><option value="http://127.0.0.1:8192">Másik helyi port</option><option value="http://127.0.0.1:8188">A ComfyUI szokásos címe</option></datalist></label>
+ <label for="outputFolder">ComfyUI kimeneti mappája</label><input id="outputFolder" spellcheck="false" placeholder="A ComfyUI output mappájának teljes útvonala">
+ <div class="row"><button id="saveOutputFolder" type="button">Mappa mentése</button><button id="quitCompanion" type="button">Alkotótárs leállítása</button></div><p id="outputStatus" role="status"></p>
+ <label id="recipeDrop" class="recipe-drop">Húzd ide a CineDirector-receptet, vagy válassz JSON-fájlt<input id="recipe" type="file" accept=".json,application/json"></label><p id="recipeStatus" role="status"></p></details>
+ </div>
+</section>
+<p id="status" role="status"></p><p id="draftStatus" role="status"></p>
+<section id="comparison" hidden aria-labelledby="trialsTitle"><div class="section-head"><h2 id="trialsTitle">Két próba</h2><div class="row"><button id="runBoth" class="primary">Mindkét próba sorba állítása</button><button id="export">Tervek mentése JSON-ba</button></div></div><div id="takes" class="takes"></div></section>
+<section id="preferences" class="preferences" hidden aria-labelledby="choiceTitle"><h2 id="choiceTitle">Mit tartsunk meg a következő snitthez?</h2>
+<div class="choice"><label>Látvány és fény<select id="chooseLook"><option value="A">A változat</option><option value="B">B változat</option></select></label><label>Kamera és tempó<select id="chooseCamera"><option value="A">A változat</option><option value="B">B változat</option></select></label></div>
+<label>Miért ezt választottad?<textarea id="feedback" rows="2" maxlength="500" placeholder="A B-ben jobb a tér, az A kamerája természetesebb."></textarea></label>
+<button id="saveChoice" class="primary">Döntés megjegyzése</button><p id="choiceStatus" role="status"></p></section>
+<details id="recent"><summary>Legutóbbi próbák</summary>
+<div class="row"><button id="recentRefresh" type="button">Próbák frissítése</button></div><p id="recentStatus" role="status"></p><p id="recentNotice" role="status"></p><details id="joinClips"><summary>Klipek összefűzése</summary>
+<label for="joinSource">Elkészült klip</label>
+<div class="row"><select id="joinSource"></select><button id="joinAdd" type="button">Hozzáadás</button><button id="joinCrowned" type="button" disabled>Koronás snittek hozzáadása</button></div>
+<ol id="joinOrder"></ol>
+<details id="joinCut" hidden><summary>Vágás pontosítása</summary>
+<label for="cutPair">Két szomszédos snitt</label><select id="cutPair"></select><div id="cutNotes"></div>
+<div class="cut-fields">
+<label>Levágás az első végéből (képkocka)<input id="cutLeft" type="number" min="0" max="24" step="1" value="0" required></label>
+<label>Levágás a második elejéből (képkocka)<input id="cutRight" type="number" min="0" max="24" step="1" value="0" required></label>
+</div>
+<div class="row"><button id="cutSuggest" type="button">Javasolj vágást</button><button id="cutCompare" type="button">Nézd meg az átmenetet</button><button id="cutApply" type="button" hidden>Javaslat alkalmazása</button></div>
+<p id="cutStatus" role="status"></p>
+<div id="cutPreviews" class="cut-fields" hidden>
+<div><strong>Eredeti vágás</strong><video id="cutOriginal" controls playsinline preload="metadata"></video></div>
+<div><strong id="cutAdjustedLabel">Pontosított vágás</strong><video id="cutAdjusted" controls playsinline preload="metadata"></video></div>
+</div></details>
+<label for="joinFade">Halkítás a végén</label>
+<select id="joinFade"><option value="0">Kikapcsolva</option><option value="1">1 másodperc</option><option value="2">2 másodperc</option><option value="3">3 másodperc</option></select>
+<label for="joinDarken">Elsötétítés a végén</label>
+<select id="joinDarken"><option value="0">Kikapcsolva</option><option value="1">1 másodperc</option><option value="2">2 másodperc</option><option value="3">3 másodperc</option><option value="custom">Egyéni kezdőpont</option></select>
+<div id="joinDarkenStartField" hidden><label for="joinDarkenStart">Elsötétítés kezdete (mp)</label><input id="joinDarkenStart" type="number" min="0" max="86400" step="0.01"></div>
+<button id="joinExport" type="button" class="primary" disabled>Összefűzés MP4-be</button>
+<p id="joinStatus" role="status"></p>
+<div id="joinResult" hidden><video id="joinedVideo" controls playsinline preload="metadata"></video>
+<div class="row"><button id="joinMarkDarken" type="button" disabled>Sötétítés innen</button><a id="joinDownload" download>MP4 letöltése</a><button type="button" id="joinReveal">Megnyitás Explorerben</button></div>
+</div></details><div id="recentItems"></div></details>
+<details id="memory"><summary>Megjegyzett döntések <span id="memoryCount"></span></summary><div id="memoryItems"></div></details>
+</main>
+<dialog id="recentDialog" aria-labelledby="recentTitle">
+ <div class="section-head"><h2 id="recentTitle">Mentett próba</h2><button id="recentClose" type="button">Bezárás</button></div>
+ <p id="recentModel" class="clip-model" hidden></p>
+ <div class="screen recent-screen"><video id="recentVideo" controls playsinline preload="metadata"></video></div>
+ <div id="recentPlayerControls" class="player-controls" hidden><button type="button">Lejátszás</button><input type="range" min="0" max="1" step=".01" value="0" aria-label="Lejátszási pozíció"><output>0:00 / 0:00</output></div>
+ <div class="row"><button id="recentContinue" type="button" class="primary">Folytasd innen</button><button id="recentFrame" type="button">Ettől a képkockától</button><button id="recentSuggestFrame" type="button">Javasolj jobb kezdőképet</button><button id="recentReveal" type="button">Megnyitás Explorerben</button><button id="recentRecycle" type="button">Lomtárba</button></div>
+ <p id="recentTiming" class="trial-timing" hidden></p>
+ <details id="clipReview"><summary>Snitt értékelése</summary>
+  <div class="row"><label><input id="clipStar" type="checkbox"> ★ Csillag</label><label><input id="clipCrown" type="checkbox"> ♛ Korona</label></div>
+  <label for="clipRating">Pontszám</label><select id="clipRating"><option value="0">Nincs pontszám</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select>
+  <label for="clipNote">Megjegyzés a snitthez</label><textarea id="clipNote" rows="3" maxlength="1000"></textarea>
+  <button id="saveClipReview" type="button">Értékelés mentése</button><p id="clipReviewStatus" role="status"></p>
+ </details>
+ <details><summary>Mentett recept</summary><a id="recentSource" target="_blank" rel="noopener" hidden>Kezdőkép megnyitása</a><pre id="recentRecipe"></pre></details><p id="recentDialogStatus" role="status"></p>
+</dialog>
+<dialog id="frameDialog" aria-labelledby="frameTitle">
+ <div class="section-head"><h2 id="frameTitle">Kezdőkép választása</h2><button id="frameClose" type="button">Bezárás</button></div>
+ <p id="frameStatus" role="status"></p>
+ <div id="frameChoices" class="frame-choices" hidden>
+  <div><h3>Kiválasztott képkocka</h3><span id="frameOriginalTime"></span>
+   <div id="frameRegionPicker" class="frame-picker"><img id="frameOriginal" alt="Kiválasztott képkocka"><span id="frameRegionBox" hidden></span></div>
+   <img id="frameOriginalDetail" class="frame-detail" alt="Kiválasztott részlet nagyítva" hidden><button id="useOriginalFrame" type="button">Ezt használom</button></div>
+  <div><h3>Javasolt képkocka</h3><span id="frameSuggestedTime"></span><img id="frameSuggested" alt="Javasolt képkocka">
+   <img id="frameSuggestedDetail" class="frame-detail" alt="Javasolt részlet nagyítva" hidden><button id="useSuggestedFrame" class="primary" type="button">Ezzel folytatom</button></div>
+ </div>
+ <p id="frameHelp" hidden>A kiválasztott képen az arcra kattintva megadhatod, melyik részlet számít.</p>
+</dialog>
+<dialog id="assistantDialog" aria-labelledby="assistantTitle">
+ <div class="section-head"><h2 id="assistantTitle">Helyi MI</h2><button id="assistantClose" type="button">Bezárás</button></div>
+ <p id="assistantStatus" role="status"></p><div id="assistantResult"></div><div class="row"><button id="assistantTranslateIdea" class="primary" type="button" hidden>Fordítás angolra</button><button id="assistantApply" class="primary" type="button" disabled>Alkalmazás</button></div>
+</dialog>
+<template id="takeTemplate"><article class="take"><div class="take-head"><span class="letter"></span><div><h3></h3><span class="take-direction"></span></div></div>
+<div class="screen"><img class="live-frame" alt="Élő mintavételi előnézet" hidden><video class="live-video live-frame" muted autoplay loop playsinline aria-label="Élő mintavételi előnézet" hidden></video><video class="result-video" controls playsinline preload="metadata" hidden></video><span class="empty-video">Húzz ide egy kész videót, vagy indíts próbát</span></div>
+<div class="player-controls" hidden><button type="button">Lejátszás</button><input type="range" min="0" max="1" step=".01" value="0" aria-label="Lejátszási pozíció"><output>0:00 / 0:00</output></div>
+<div class="run-row"><button type="button" class="run primary">Próba indítása</button><button type="button" class="continue-take" hidden>Folytasd innen</button><button type="button" class="continue-frame" hidden>Ettől a képkockától</button><button type="button" class="suggest-frame" hidden>Javasolj jobb kezdőképet</button><button type="button" class="pause-live" hidden>Élő előnézet szüneteltetése</button><button type="button" class="stop-take" hidden>Próba leállítása</button><label class="attach">Kész videó megnyitása<input type="file" accept="video/mp4,video/webm"></label></div>
+<p class="take-timing trial-timing" hidden></p>
+<div class="run-row result-files" hidden><span class="result-name"></span><span class="result-model clip-model" hidden></span><button type="button" class="review-take">Snitt értékelése</button><button type="button" class="reveal">Megnyitás Explorerben</button><button type="button" class="recycle">Lomtárba</button></div><p class="take-status" role="status"></p><button class="retry-engine" type="button" hidden>Kapcsolat ellenőrzése</button>
+<label>A próba vizuális stílusa <input data-field="look" maxlength="500" ></label><p class="look-help">A stílus bekerül a próba promptjába. A következő tervhez az összevetés után mentheted el.</p>
+<details open><summary>Felvételi terv</summary><div class="fields">
+<label>Modell<select data-field="kind"><option value="h3">MiniMax H3</option><option value="ltx">LTX</option></select></label>
+<label>Képarány<select data-field="aspect"><option value="auto">Kezdőkép szerint</option><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option><option>2.39:1</option></select></label>
+<label>Kamera<select data-field="camera"></select></label><label>Tempó<select data-field="speed"></select></label>
+<label>Hossz (mp)<input data-field="seconds" type="number" step=".1" min="2" max="5"></label>
+<label>Próbaminőség<select data-field="quality"><option value="p384">384p</option><option value="p540">540p</option><option value="p720">720p</option><option value="p1080">1080p körüli</option></select></label>
+</div><label>Prompt<textarea data-field="prompt" rows="5" maxlength="16000"></textarea></label>
+<button class="translate-prompt" type="button">Prompt fordítása angolra</button>
+<details><summary>LoRA-k</summary><div class="loras"></div><button class="add-lora" type="button">LoRA hozzáadása</button></details>
+</details></article></template></body></html>
