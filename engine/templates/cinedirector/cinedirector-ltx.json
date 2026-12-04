@@ -1,0 +1,631 @@
+{
+  "1": {
+    "class_type": "ArtofTomworksLTXModelLoader",
+    "inputs": {
+      "unet_name": "ltx25FP8Comfyui_v10.safetensors",
+      "weight_dtype": "default",
+      "profile_model": "ltx25FP8Comfyui_v10.safetensors"
+    },
+    "_meta": {
+      "title": "Modell és profilok"
+    }
+  },
+  "2": {
+    "class_type": "ArtofTomworksLTXDirector",
+    "inputs": {
+      "first_frame": [
+        "3",
+        0
+      ],
+      "prompt": "",
+      "duration_seconds": 5,
+      "resolution": "Custom dimensions",
+      "camera": "Rögzített kamera",
+      "camera_speed": "Lassú",
+      "subject_motion": "Természetes cselekmény",
+      "preserve_appearance": true,
+      "audio": "",
+      "custom_width": 640,
+      "custom_height": 384,
+      "language": "HU",
+      "frame_rate": 24
+    },
+    "_meta": {
+      "title": "Jelenet és kamera"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "trial.png"
+    },
+    "_meta": {
+      "title": "Kezdőkép"
+    }
+  },
+  "4": {
+    "class_type": "ArtofTomworksLTXSeedPair",
+    "inputs": {
+      "seed": 42
+    },
+    "_meta": {
+      "title": "Seed · alap / finomítás"
+    }
+  },
+  "5": {
+    "class_type": "ModelPreviewOverrideKJ",
+    "inputs": {
+      "model": [
+        "10",
+        0
+      ],
+      "max_resolution": 512,
+      "jpeg_quality": 80,
+      "suppress_default_preview": false,
+      "preview_frames": 6,
+      "preview_fps": 8,
+      "vae": [
+        "14",
+        0
+      ],
+      "tiny_vae": "none"
+    },
+    "_meta": {
+      "title": "Élő előnézet"
+    }
+  },
+  "6": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "41",
+        0
+      ],
+      "filename_prefix": "ArtofTomworks/LTX_CineDirector/%date:yyyy-MM-dd%/LTX",
+      "format": "mp4",
+      "format.codec": "h264"
+    },
+    "_meta": {
+      "title": "Kész videó"
+    }
+  },
+  "9": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": [
+        "10",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Negatív prompt (hatása CFG-függő)"
+    }
+  },
+  "10": {
+    "class_type": "Power Lora Loader (rgthree)",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "clip": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX 2.5 LoRA-k — modellenként mentve"
+    }
+  },
+  "11": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "gemma412bWithProjLtx25_v10.safetensors",
+      "type": "ltxv",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Szövegkódoló"
+    }
+  },
+  "12": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ltx-2.5-video-vae-bf16.safetensors"
+    },
+    "_meta": {
+      "title": "Videó VAE"
+    }
+  },
+  "13": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ltx-2.5-audio-vae-bf16.safetensors"
+    },
+    "_meta": {
+      "title": "Hang VAE"
+    }
+  },
+  "14": {
+    "class_type": "VAELoaderKJ",
+    "inputs": {
+      "vae_name": "taeltx2_3.safetensors",
+      "device": "main_device",
+      "weight_dtype": "bf16"
+    },
+    "_meta": {
+      "title": "Előnézeti VAE"
+    }
+  },
+  "15": {
+    "class_type": "LatentUpscaleModelLoader",
+    "inputs": {
+      "model_name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+    },
+    "_meta": {
+      "title": "Látens 2× felskálázó"
+    }
+  },
+  "16": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": [
+        "2",
+        6
+      ],
+      "clip": [
+        "10",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Jelenet és kamera"
+    }
+  },
+  "17": {
+    "class_type": "LTXVConditioning",
+    "inputs": {
+      "positive": [
+        "16",
+        0
+      ],
+      "negative": [
+        "9",
+        0
+      ],
+      "frame_rate": [
+        "2",
+        5
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Conditioning"
+    }
+  },
+  "18": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "width": [
+        "2",
+        0
+      ],
+      "height": [
+        "2",
+        1
+      ],
+      "crop": "center"
+    },
+    "_meta": {
+      "title": "LTX · Final image size"
+    }
+  },
+  "19": {
+    "class_type": "LTXVPreprocess",
+    "inputs": {
+      "image": [
+        "18",
+        0
+      ],
+      "img_compression": 18
+    },
+    "_meta": {
+      "title": "Képtömörítés"
+    }
+  },
+  "20": {
+    "class_type": "EmptyLTXVLatentVideo",
+    "inputs": {
+      "width": [
+        "2",
+        2
+      ],
+      "height": [
+        "2",
+        3
+      ],
+      "length": [
+        "2",
+        4
+      ],
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "LTX · Base video latent"
+    }
+  },
+  "21": {
+    "class_type": "LTXVEmptyLatentAudio",
+    "inputs": {
+      "frames_number": [
+        "2",
+        4
+      ],
+      "frame_rate": [
+        "2",
+        5
+      ],
+      "batch_size": 1,
+      "audio_vae": [
+        "13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Audio latent"
+    }
+  },
+  "22": {
+    "class_type": "LTXVImgToVideoInplace",
+    "inputs": {
+      "vae": [
+        "12",
+        0
+      ],
+      "image": [
+        "19",
+        0
+      ],
+      "latent": [
+        "20",
+        0
+      ],
+      "strength": 0.7,
+      "bypass": false
+    },
+    "_meta": {
+      "title": "Kép hatása · alap"
+    }
+  },
+  "23": {
+    "class_type": "LTXVConcatAVLatent",
+    "inputs": {
+      "video_latent": [
+        "22",
+        0
+      ],
+      "audio_latent": [
+        "21",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Base AV"
+    }
+  },
+  "24": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Base noise"
+    }
+  },
+  "25": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler_ancestral"
+    },
+    "_meta": {
+      "title": "Sampler"
+    }
+  },
+  "26": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+    },
+    "_meta": {
+      "title": "Sigma-sor · alap"
+    }
+  },
+  "27": {
+    "class_type": "LTXVDualCFGGuider",
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "17",
+        0
+      ],
+      "negative": [
+        "17",
+        1
+      ],
+      "video_cfg": 1,
+      "audio_cfg": 1
+    },
+    "_meta": {
+      "title": "LTX · Base CFG"
+    }
+  },
+  "28": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "24",
+        0
+      ],
+      "guider": [
+        "27",
+        0
+      ],
+      "sampler": [
+        "25",
+        0
+      ],
+      "sigmas": [
+        "26",
+        0
+      ],
+      "latent_image": [
+        "23",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Sampling 1 / 2"
+    }
+  },
+  "29": {
+    "class_type": "LTXVSeparateAVLatent",
+    "inputs": {
+      "av_latent": [
+        "28",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Base video / audio"
+    }
+  },
+  "30": {
+    "class_type": "LTXVLatentUpsampler",
+    "inputs": {
+      "samples": [
+        "29",
+        0
+      ],
+      "upscale_model": [
+        "15",
+        0
+      ],
+      "vae": [
+        "12",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · 2× latent upscale"
+    }
+  },
+  "31": {
+    "class_type": "LTXVImgToVideoInplace",
+    "inputs": {
+      "vae": [
+        "12",
+        0
+      ],
+      "image": [
+        "19",
+        0
+      ],
+      "latent": [
+        "30",
+        0
+      ],
+      "strength": 1,
+      "bypass": false
+    },
+    "_meta": {
+      "title": "Kép hatása · finomítás"
+    }
+  },
+  "32": {
+    "class_type": "LTXVConcatAVLatent",
+    "inputs": {
+      "video_latent": [
+        "31",
+        0
+      ],
+      "audio_latent": [
+        "29",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Refine AV"
+    }
+  },
+  "33": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "4",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Refine noise"
+    }
+  },
+  "34": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler_ancestral"
+    },
+    "_meta": {
+      "title": "Sampler · finomítás"
+    }
+  },
+  "35": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "0.85, 0.7250, 0.4219, 0.0"
+    },
+    "_meta": {
+      "title": "Sigma-sor · finomítás"
+    }
+  },
+  "36": {
+    "class_type": "LTXVDualCFGGuider",
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "17",
+        0
+      ],
+      "negative": [
+        "17",
+        1
+      ],
+      "video_cfg": 1,
+      "audio_cfg": 1
+    },
+    "_meta": {
+      "title": "LTX · Refine CFG"
+    }
+  },
+  "37": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "33",
+        0
+      ],
+      "guider": [
+        "36",
+        0
+      ],
+      "sampler": [
+        "34",
+        0
+      ],
+      "sigmas": [
+        "35",
+        0
+      ],
+      "latent_image": [
+        "32",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Sampling 2 / 2"
+    }
+  },
+  "38": {
+    "class_type": "LTXVSeparateAVLatent",
+    "inputs": {
+      "av_latent": [
+        "37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Final video / audio"
+    }
+  },
+  "39": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "samples": [
+        "38",
+        0
+      ],
+      "vae": [
+        "12",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 64,
+      "temporal_overlap": 16
+    },
+    "_meta": {
+      "title": "LTX · Dekódolás / mentés"
+    }
+  },
+  "40": {
+    "class_type": "LTXVAudioVAEDecode",
+    "inputs": {
+      "samples": [
+        "38",
+        1
+      ],
+      "audio_vae": [
+        "13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LTX · Hang VAE"
+    }
+  },
+  "41": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "39",
+        0
+      ],
+      "fps": [
+        "2",
+        5
+      ],
+      "audio": [
+        "43",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Kész videó"
+    }
+  },
+  "43": {
+    "class_type": "ArtofTomworksLTXAudioCheck",
+    "inputs": {
+      "audio": [
+        "40",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Hangszint / Audio level"
+    }
+  }
+}
